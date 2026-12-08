@@ -38,6 +38,7 @@ const nonNegative = (value) => number(value) != null && value >= 0 ? value : nul
 const percentage = (value) => nonNegative(value) != null && value <= 100 ? value : null;
 const strings = (value) => Array.isArray(value) && value.every(item => text(item)) ? value.map(item => item.trim()) : [];
 const joinedStrings = (value) => strings(value).join(', ') || '—';
+const ngnAmount = (value) => value?.currency === 'NGN' ? nonNegative(value.amount) : null;
 const checkStatus = (value) => forwarderVerification(typeof value === 'string' ? value : value?.status);
 export function adaptAdminForwarder(dto = {}) {
   return {
@@ -58,7 +59,7 @@ export function adaptAdminForwarderProfile(response) {
     ...adaptAdminForwarder({ ...dto, status: dto.status || account.accountStatus, phone: text(dto.phone) || text(personal.phone) }), role: text(dto.role), version: timestamp(dto.version), editable: editableProfile(dto),
     jobs: count(stats.totalJobs?.count), balance: number(stats.walletBalance?.amount),
     spend: financial.currency === 'NGN' ? nonNegative(financial.totalSpend) : null, currency: text(financial.currency),
-    joined: forwarderDate(dto.joinedAt || account.dateJoined), memberSince: forwarderDate(dto.joinedAt || account.dateJoined),
+    joined: forwarderDate(dto.joinedAt || account.dateJoined), joinedAt: timestamp(dto.joinedAt) || timestamp(account.dateJoined), memberSince: forwarderDate(dto.joinedAt || account.dateJoined),
     lastActivity: forwarderDate(dto.lastLoginAt || account.lastLogin), verification: forwarderVerification(kycStatus), kycStatusCode: kycStatus,
     dob: forwarderDate(personal.dateOfBirth), gender: gender(personal.gender) || '—', nationality: text(personal.nationality) || '—', nin: text(personal.nin) || '—',
     altPhone: text(personal.alternatePhone) || '—', address: text(personal.address) || '—', languages: joinedStrings(personal.languages), yearsExperience: count(business.yearsExperience) ?? '—',
@@ -66,8 +67,10 @@ export function adaptAdminForwarderProfile(response) {
     services: strings(business.servicesOffered), coverage: joinedStrings(business.coverageArea), cargoTypes: joinedStrings(business.preferredCargoTypes),
     routes: joinedStrings(business.preferredRoutes), network: joinedStrings(business.partnerNetwork), other: text(business.otherInformation) || '—',
     emergencyContact: text(dto.emergencyContact?.name) || '—', emergencyPhone: text(dto.emergencyContact?.phone) || '—',
-    creditLimit: financial.currency === 'NGN' ? nonNegative(financial.creditLimit) : null, availableCredit: financial.currency === 'NGN' ? nonNegative(financial.availableCredit) : null,
-    paymentTerms: label(financial.paymentTerms), lastPaymentDate: forwarderDate(financial.lastPayment?.date),
+    // PROPOSED, not in the API yet: escrow held on the forwarder's active jobs, the wallet amount they can withdraw, and their saved payout bank account.
+    escrow: ngnAmount(financial.escrow), escrowJobs: count(financial.escrow?.jobs), availablePayout: ngnAmount(financial.availablePayout),
+    payoutAccount: { bank: text(financial.payoutAccount?.bankName) || '—', name: text(financial.payoutAccount?.accountName) || '—', number: text(financial.payoutAccount?.accountNumber) || '—' },
+    lastPaymentDate: forwarderDate(financial.lastPayment?.date),
     lastPaymentAmount: financial.lastPayment?.currency === 'NGN' ? nonNegative(financial.lastPayment.amount) : null,
     outstandingCount: count(financial.outstandingInvoices?.count) ?? '—', outstandingAmount: financial.outstandingInvoices?.currency === 'NGN' ? nonNegative(financial.outstandingInvoices.amount) : null,
     onTimeDelivery: percentage(performance.onTimeDelivery?.percentage), paymentReliability: percentage(performance.paymentReliability?.percentage),
@@ -381,6 +384,33 @@ export const forwardersApi = baseApi.injectEndpoints({
         return { rows: (dto.transactions || []).map((row) => ({ id: text(row.id), label: text(row.label) || '—', type: label(row.type), amount: number(row.amount), status: label(row.status), date: forwarderDate(row.createdAt) })), pagination: dto.pagination };
       }, providesTags: ['AdminForwarders'],
     }),
+    // There is no per-user statement endpoint. GET /admin/payments/{id}/statement returns every transaction on the
+    // wallet of that transaction's account holder, so this finds one of the forwarder's own wallet transactions first.
+    downloadAdminForwarderStatement: builder.query({
+      async queryFn({ id, dateFrom, dateTo }, _api, _options, baseQuery) {
+        if (!text(id) || !text(dateFrom) || !text(dateTo) || Date.parse(dateFrom) > Date.parse(dateTo)) return failure('Select a valid statement date range.');
+        const list = await baseQuery({ url: `${userPath(id)}/transactions`, params: { page: 1, limit: 10 } });
+        if (list.error) return list;
+        const rows = unwrapApiResponseData(list.data)?.transactions;
+        if (!Array.isArray(rows) || !rows.length) return failure('This forwarder has no wallet transactions yet, so there is no statement to download.');
+        let transactionId = null;
+        for (const row of rows.slice(0, 5)) {
+          if (!text(row?.id)) continue;
+          const detail = await baseQuery(`/admin/payments/transactions/${encodeURIComponent(row.id)}`);
+          const dto = unwrapApiResponseData(detail.data);
+          if (!detail.error && (dto?.party?.id === id || dto?.parties?.some?.((party) => party?.role === 'WALLET_OWNER' && party.id === id))) { transactionId = row.id; break; }
+        }
+        if (!transactionId) return failure("The forwarder's wallet could not be confirmed for a statement. Please try again.");
+        const result = await baseQuery({ url: `/admin/payments/${encodeURIComponent(transactionId)}/statement`, params: { dateFrom, dateTo }, headers: { Accept: 'application/pdf' }, responseHandler: async (response) => {
+          if (response.ok) return response.blob();
+          const body = await response.text();
+          try { return JSON.parse(body); } catch { return { message: 'Unable to download the statement.' }; }
+        } });
+        if (result.error) return { error: result.error };
+        if (!await isPdfAttachment(result.data)) return failure('The server did not return a valid PDF statement.');
+        return { data: { url: URL.createObjectURL(result.data), name: pdfAttachmentFilename(result.meta?.response?.headers, 'forwarder-statement.pdf') } };
+      }, keepUnusedDataFor: 0,
+    }),
     getAdminForwarderActivity: builder.query({
       async queryFn({ id }, _api, _options, baseQuery) {
         const result = await readAllPages(baseQuery, '/admin/audit-logs', 'logs', { entityType: 'USER' }, _api.signal);
@@ -424,4 +454,4 @@ export const forwardersApi = baseApi.injectEndpoints({
     }),
   }),
 });
-export const { useGetAdminForwarderDirectoryQuery, useGetAdminForwarderJobOptionsQuery, useGetAdminForwarderJobTerminalsQuery, useCreateAdminForwarderJobMutation, useGetAdminForwarderRankingsQuery, useGetAdminForwarderNotesQuery, useAddAdminForwarderNoteMutation, useCreateAdminForwarderMutation, useUpdateAdminForwarderMutation, useVerifyAdminForwardersMutation, useRequestAdminForwarderVerificationMutation, useGetAdminForwarderStatsQuery, useGetAdminForwarderDocumentsQuery, useLazyDownloadAdminForwarderReportQuery, useGetAdminForwarderProfileQuery, useGetAdminForwarderDestinationsQuery, useGetAdminForwarderJobsQuery, useGetAdminForwarderTransactionsQuery, useGetAdminForwarderActivityQuery, useSuspendAdminForwarderMutation, useActivateAdminForwarderMutation, useSendAdminForwarderAnnouncementMutation } = forwardersApi;
+export const { useGetAdminForwarderDirectoryQuery, useGetAdminForwarderJobOptionsQuery, useGetAdminForwarderJobTerminalsQuery, useCreateAdminForwarderJobMutation, useGetAdminForwarderRankingsQuery, useGetAdminForwarderNotesQuery, useAddAdminForwarderNoteMutation, useCreateAdminForwarderMutation, useUpdateAdminForwarderMutation, useVerifyAdminForwardersMutation, useRequestAdminForwarderVerificationMutation, useGetAdminForwarderStatsQuery, useGetAdminForwarderDocumentsQuery, useLazyDownloadAdminForwarderReportQuery, useGetAdminForwarderProfileQuery, useGetAdminForwarderDestinationsQuery, useGetAdminForwarderJobsQuery, useGetAdminForwarderTransactionsQuery, useGetAdminForwarderActivityQuery, useLazyDownloadAdminForwarderStatementQuery, useSuspendAdminForwarderMutation, useActivateAdminForwarderMutation, useSendAdminForwarderAnnouncementMutation } = forwardersApi;

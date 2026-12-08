@@ -86,7 +86,7 @@
 .fd-perf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--tk-line); }
 .fd-perf-item { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 0 16px; border-left: 1px solid var(--tk-line); }
 .fd-perf-item:first-child { padding-left: 0; border-left: none; }
-.fd-perf-item strong { font: 700 16px/22px var(--tk-font-sans); color: var(--tk-ink-900); overflow-wrap: anywhere; }
+.fd-perf-item strong { font: 700 16px/22px var(--tk-font-sans); color: var(--tk-ink-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fd-perf-icon { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; border-radius: var(--tk-r-sm); background: var(--tk-surface-sunk); color: var(--tk-ink-500); }
 @media (max-width: 1200px) {
   .fd-perf { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; }
@@ -118,6 +118,26 @@
 
 /* Financial tab: account summary as stat cards */
 .fd-fin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: var(--tk-space-4); min-width: 0; }
+
+/* Financial: payout bank account and statement download */
+.fd-bank { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fd-statement { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 900px) { .fd-bank { grid-template-columns: 1fr; } }
+
+/* Reviews & Ratings */
+.fd-review-average { display: inline-flex; align-items: center; gap: 6px; font: 700 15px/20px var(--tk-font-sans); color: var(--tk-ink-900); }
+.fd-reviews { display: grid; }
+.fd-review { display: flex; align-items: flex-start; gap: 12px; padding: 16px 0; border-top: 1px solid var(--tk-line); }
+.fd-review:first-child { padding-top: 0; border-top: none; }
+.fd-review-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.fd-review-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fd-review-who { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
+.fd-review-who strong { font: 600 14px/20px var(--tk-font-sans); color: var(--tk-ink-900); }
+.fd-review-score { display: flex; align-items: center; gap: 8px; --rv-star: #f5a524; }
+.fd-review-score strong { font: 600 13px/18px var(--tk-font-sans); color: var(--tk-ink-900); }
+.fd-review-score a { margin-left: 4px; font: 500 12px/16px var(--tk-font-sans); cursor: pointer; }
+.fd-review p { margin: 0; font: 400 13px/20px var(--tk-font-sans); color: var(--tk-ink-700); overflow-wrap: anywhere; }
+.fd-review-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Request re-verification modal: KYC item picker */
 .fv-options { display: grid; gap: 8px; }
