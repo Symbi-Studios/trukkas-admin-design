@@ -29,6 +29,9 @@ import { useGetAdminRolesDirectoryQuery, useGetAdminPermissionsQuery, useGetAdmi
 import { DriverTableLoading } from './DriversLoading.jsx';
 import { useRoleOperations } from '../store/features/roles/useRoleOperations.js';
 import { RoleEditDialog, RolePermissionDialog } from './RoleDialogs.jsx';
+import { AdminAccessLevels } from './AdminAccessLevels.jsx';
+
+const VIEWS = ['Company Team Roles', 'Admin Access Levels'];
 
 const PAGE_SIZE = 8;
 const STATUSES = ['Active', 'Inactive'];
@@ -110,6 +113,8 @@ export function RolesPermissions() {
   const [permQ, setPermQ] = useState('');
   const [editId, setEditId] = useState(null);
   const [matrixOpen, setMatrixOpen] = useState(false);
+  const [view, setView] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'admin-access' ? VIEWS[1] : VIEWS[0]);
+  function changeView(next) { setView(next); const url = new URL(window.location.href); if (next === VIEWS[1]) url.searchParams.set('view', 'admin-access'); else url.searchParams.delete('view'); window.history.replaceState(null, '', url); }
 
   const filtered = useMemo(() => (roles || []).filter((r) => (
     (status === 'All Status' || r.status === status) &&
@@ -139,12 +144,15 @@ export function RolesPermissions() {
   return (
     <>
       <PageHeader crumbs={['Administration', 'Roles & Permissions']} title="Roles & Permissions"
-        description="Who can see and do what in this console."
-        actions={<>
+        description={view === VIEWS[1] ? 'What each Trukkas admin level can see and do in every part of this console.' : 'Roles for forwarder and trucking company team members: what each seat can do in their company account.'}
+        actions={view === VIEWS[1] ? null : <>
           <Button variant="outline" icon="grid-2x2" disabled={!catalog || catalogQuery.isFetching} onClick={() => setMatrixOpen(true)}>Permissions Matrix</Button>
           <Button icon="plus" disabled={!operations.canManage} onClick={() => navigate('/roles/new')}>Create New Role</Button>
         </>} />
 
+      <Tabs value={view} onChange={changeView} items={VIEWS} />
+
+      {view === VIEWS[1] ? <AdminAccessLevels /> : <>
       <StatsPanel fixedLabel="Current" fixedHint="Live counts of roles, permissions and assigned users.">
         <StatCard icon="users-round" tint="blue" label="Total Roles" value={value(rolesSummary.totalRoles)} caption={rolesSummary.totalCaption} />
         <StatCard icon="file-text" tint="blue" label="System Roles" value={value(rolesSummary.systemRoles)} caption={rolesSummary.systemCaption} />
@@ -250,6 +258,7 @@ export function RolesPermissions() {
           </div>
         )}
       </div>
+      </>}
       {editId && <RoleEditDialog key={owner + ":" + editId} id={editId} catalog={catalog} operations={operations} onClose={() => { if (!operations.saving) setEditId(null); }} onSaved={(saved) => setSelectedId(saved.id)} />}
       {matrixOpen && catalog && <RolePermissionDialog title="Permissions Matrix" modules={catalog.modules} onClose={() => setMatrixOpen(false)} />}
     </>

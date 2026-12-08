@@ -9,6 +9,8 @@ import {
   SidebarNavItem,
   SidebarSectionLabel,
   TopBar,
+  Button,
+  EmptyState,
 } from "./ds.js";
 import { NAV, SEARCH_PLACEHOLDER } from "./nav";
 import { logoutAction } from "./lib/auth/actions";
@@ -19,6 +21,7 @@ import { AppLoadingScreen } from "./components/AppLoadingScreen.jsx";
 import { ToastHost } from './components/ActionToast.jsx';
 import { PageSearchProvider, usePageSearch } from './components/PageSearch.jsx';
 import { useGetAdminWorkspaceSearchQuery } from './store/features/search/workspaceSearchApi.js';
+import { areaAccess, levelLabel, useGetAdminAccessQuery } from './store/features/roles/adminAccess.js';
 import "./mock/api.js";
 
 const PUBLIC_ROUTES = new Set([
@@ -47,6 +50,8 @@ function AdminShellContent({ children }) {
   );
   const router = useRouter();
   const pathname = usePathname();
+  // Which modules this admin's level can reach. Until it loads (or if it fails) every page shows and the backend decides.
+  const { currentData: access } = useGetAdminAccessQuery(undefined, { skip: !mounted || !admin || loggingOut });
   // FAQs live inside the help center, so /faq highlights its nav item.
   const segment = pathname.split("/")[1] || "dashboard";
   const activeId = segment === "faq" ? "knowledge-base" : segment;
@@ -118,13 +123,16 @@ function AdminShellContent({ children }) {
   if (!admin || loggingOut) {
     return <AppLoadingScreen mode={loggingOut ? "logout" : "session"} />;
   }
+  const blocked = areaAccess(access, admin.role, activeId) === "none";
+  const nav = NAV.map((group) => ({ ...group, items: group.items.filter((item) => areaAccess(access, admin.role, item.id) !== "none") }))
+    .filter((group) => group.items.length);
 
   const sidebar = (
     <Sidebar
       collapsed={collapsed}
       onCollapse={toggleNavigation}
     >
-      {NAV.map((group) => (
+      {nav.map((group) => (
         <React.Fragment key={group.section}>
           {!collapsed && (
             <SidebarSectionLabel>{group.section}</SidebarSectionLabel>
@@ -164,11 +172,19 @@ function AdminShellContent({ children }) {
           onViewProfile={() => router.push("/profile")}
           onLogout={handleLogout}
           user={admin.name || admin.email || "Trukkas Admin"}
-          role={admin.role === "SUPER_ADMIN" ? "Super Admin" : "Admin"}
+          role={levelLabel(admin.role)}
         />
       }
     >
-      {children}
+      {blocked ? (
+        <EmptyState
+          icon="lock-keyhole"
+          title="You don't have access to this page"
+          description={`${levelLabel(admin.role)} accounts can't open this part of the console. Ask a Super Admin if you need it.`}
+          action={<Button variant="outline" onClick={() => router.push("/dashboard")}>Go to Dashboard</Button>}
+          style={{ marginTop: 80 }}
+        />
+      ) : children}
       <ToastHost />
     </AppShell>
   );
