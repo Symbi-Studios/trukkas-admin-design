@@ -504,6 +504,7 @@
 .jd-route-stop { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: start; }
 .jd-stop-marker { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--tk-blue); background: var(--tk-blue-soft); }
 .jd-stop-marker.destination { color: var(--tk-success); background: var(--tk-success-soft); }
+.jd-stop-marker.return { color: var(--tk-orange); background: var(--tk-orange-soft); }
 .jd-stop-content { display: grid; gap: 3px; min-width: 0; }
 .jd-stop-content h4 { margin: 0; color: var(--tk-ink-900); font: 600 14px/21px var(--tk-font-sans); }
 .jd-stop-content p { margin: 0; color: var(--tk-ink-400); font: 400 12px/18px var(--tk-font-sans); }

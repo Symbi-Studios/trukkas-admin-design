@@ -458,11 +458,19 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
                       <span className="jd-stop-date"><Icon name="calendar" size={13} />{extras.deliveryDate}</span>
                     </div>
                   </div>
+                  {extras.movementCode === "PORT_TO_DESTINATION" && (
+                    <div className="jd-route-stop">
+                      <span className="jd-stop-marker return"><Icon name="undo-2" size={18} /></span>
+                      <div className="jd-stop-content">
+                        <span className="jd-field-label">Container return</span><h4>{extras.returnAddress}</h4>
+                        <p>Where the driver takes the empty container after delivery.</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <dl className="jd-route-facts">
                   <Fact label="Distance">{(detail.distanceKm ?? extras.estimatedDistanceKm) !== null ? `${detail.distanceKm ?? extras.estimatedDistanceKm} km` : null}</Fact>
                   <Fact label="Estimated duration">{extras.durationLabel}</Fact>
-                  <Fact label="Container return address">{extras.returnAddress}</Fact>
                 </dl>
               </SectionCard>
               <CargoSection extras={extras} description={detail.cargoDetails !== DASH ? detail.cargoDetails : detail.cargo} review={review} loadingDocs={false} />
