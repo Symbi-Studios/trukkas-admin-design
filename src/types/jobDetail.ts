@@ -1,6 +1,8 @@
 // What the job detail screen shows beyond its core fields.
 // The Backend* types are the parts of GET /admin/jobs/{id} (and the job's row in the list) that this screen reads.
 // Every field is optional on purpose: the backend adds them over time and the screen shows "—" until it does.
+
+import type { BackendTripIssue, BackendTripPod, TripPhotoGroup } from './tripPhotos';
 import type { BackendJobRow, BackendPricing } from './jobs';
 import type { ReviewJob } from './docReview';
 
@@ -162,6 +164,20 @@ export interface BackendJobDetailDto extends BackendDetailSummary {
   cancellationReason?: string | null;
   cancellation?: { at?: string | null; reason?: string | null } | null;
   activityLog?: BackendDetailLogEntry[] | null;
+  /** PROPOSED, not in the API yet: the ratings left on this job, in the row shape of GET /admin/feedback */
+  ratings?: BackendJobRating[] | null;
+}
+
+export interface BackendRatingPerson { id?: string | null; firstName?: string | null; lastName?: string | null; businessName?: string | null; name?: string | null; role?: string | null }
+export interface BackendJobRating {
+  id?: string | null;
+  score?: number | null;
+  comment?: string | null;
+  selectedTags?: string[] | null;
+  tags?: string[] | null;
+  createdAt?: string | null;
+  rater?: BackendRatingPerson | null;
+  ratee?: BackendRatingPerson | null;
 }
 
 /** Who carries one container or rack */
@@ -170,6 +186,16 @@ export interface DetailContainer { id: string; number: string; size: string; typ
 export interface DetailRack { id: string; number: string; truckType: string; weight: string; assignment: DetailAssignment | null; photoUrl: string | null }
 export interface DetailDriver { id: string; name: string; avatarUrl: string | null; phone: string; email: string; trustScore: number | null; licenseNumber: string; licenseExpiry: string }
 export interface DetailVehicle { id: string; plate: string; make: string; model: string; year: string; color: string }
+/** One rating left on the job: who rated whom, the stars and what they wrote */
+export interface JobRating {
+  id: string;
+  score: number | null;
+  comment: string | null;
+  tags: string[];
+  rater: { name: string; role: string | null };
+  ratee: { name: string; role: string | null };
+  submittedAt: string;
+}
 export interface DetailCancellation { reason: string | null; by: string | null; at: string }
 
 /** Everything the extra sections need, in display form. Text is "—" when missing, numbers are null. */
@@ -197,6 +223,8 @@ export interface JobDetailExtras {
   forwarderBusiness: string;
   truckerEmail: string;
   truckerPhone: string;
+  /** null while GET /admin/jobs/{id} does not send ratings */
+  ratings: JobRating[] | null;
   truckerAvatarUrl: string | null;
   truckerType: string;
   /** the trucker drives their own truck, so there is no separate driver */
@@ -261,7 +289,9 @@ export interface BackendTripFull {
   speedKmH?: number | null;
   delayReason?: string | null;
   milestones?: { at?: string | null; label?: string | null; completed?: boolean | null }[] | null;
-  issues?: { description?: string | null; photoUrls?: string[] | null }[] | null;
+  issues?: BackendTripIssue[] | null;
+  /** proof of delivery; not yet sent by GET /admin/trips/{id} */
+  pod?: BackendTripPod | null;
 }
 
 export interface BackendPayment {
@@ -342,9 +372,8 @@ export interface BackendTracking {
 }
 
 export interface TrackingUpdate { time: string; status: string }
-export interface TripPhoto { url: string; label: string }
 /** `route` is the recorded GPS trail of the job, null when there is none */
-export interface TripDetail { trip: JobTrip; updates: TrackingUpdate[]; photos: TripPhoto[]; route: MapPoint[] | null }
+export interface TripDetail { trip: JobTrip; updates: TrackingUpdate[]; photoGroups: TripPhotoGroup[]; route: MapPoint[] | null }
 
 export interface JobTransaction {
   id: string;

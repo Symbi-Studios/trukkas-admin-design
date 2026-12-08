@@ -23,6 +23,7 @@ import {
   Pagination,
   SearchField,
   SectionCard,
+  ShortMoney,
   SideDrawer,
   Skeleton,
   StatCard,
@@ -204,6 +205,7 @@ function CompaniesDirectory() {
 
   const stats = statsQuery.error ? {} : statsQuery.currentData || {};
   const statsLoading = !statsQuery.currentData && statsQuery.isFetching;
+  const paidOutChange = stats.changes?.paidOut;
   const metric = (value) => (statsLoading ? <Skeleton as="span" width={54} height={23} /> : fmt(value));
 
   function resetFilters() {
@@ -244,6 +246,10 @@ function CompaniesDirectory() {
       <StatCard icon="ban" tint="red" label="Suspended" value={metric(stats.suspended)} caption="Can’t take jobs" />
       <StatCard icon="truck" tint="navy" label="Trucks" value={metric(stats.trucks)}
         caption={stats.activeTrucks != null || stats.drivers != null ? `${fmt(stats.activeTrucks)} active · ${fmt(stats.drivers)} drivers` : undefined} />
+      <StatCard icon="banknote" tint="teal" label="Total Paid Out"
+        value={statsLoading ? <Skeleton as="span" width={72} height={23} /> : <ShortMoney value={stats.paidOut ?? null} />}
+        delta={paidOutChange?.direction ? paidOutChange.delta : undefined} direction={paidOutChange?.direction ?? null}
+        caption={paidOutChange?.direction ? 'vs end of last month' : 'Into company wallets'} />
     </StatsPanel>
 
     <SectionCard pad="none">

@@ -31,3 +31,8 @@
   gap: 10px;
   margin-bottom: 12px;
 }
+
+/* Six summary cards: one row on wide screens, then two even rows, never a card on its own */
+.tc-page .tk-stats-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1365px) { .tc-page .tk-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .tc-page .tk-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

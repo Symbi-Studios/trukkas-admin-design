@@ -1,9 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Avatar, SectionCard } from '../ds.js';
+import { Avatar, EmptyState, SectionCard, Tag } from '../ds.js';
+import { Stars } from './RatingsReviews.jsx';
 import type { ReviewJob } from '@/types/docReview';
-import type { DetailAssignment, DetailCancellation, JobDetailExtras } from '@/types/jobDetail';
+import type { DetailAssignment, DetailCancellation, JobDetailExtras, JobRating } from '@/types/jobDetail';
 import './JobDetailExtras.css';
 
 // The extra sections on Job details: cargo, people, schedule, fee breakdown and the cancel reason.
@@ -147,6 +148,45 @@ export function PeopleSection({ extras, forwarderName, forwarderPhone, truckingC
           <Fact label="Truck">{vehicle ? `${vehicle.make} ${vehicle.model} · ${vehicle.year} · ${vehicle.color}` : null}</Fact>
         </dl>
       ) : extras.truckerIsOwnerDriver ? null : <p className="jd-overview-empty">No driver or truck assigned yet.</p>}
+    </SectionCard>
+  );
+}
+
+// ---------- ratings ----------
+
+function RatingParty({ person }: { person: JobRating['rater'] }) {
+  return <span className="jd-rating-party"><strong>{person.name}</strong>{person.role && <small>{person.role}</small>}</span>;
+}
+
+/** The ratings the forwarder, trucking company and driver left for each other on this job */
+export function RatingsSection({ ratings, completed }: { ratings: JobRating[] | null; completed: boolean }) {
+  return (
+    <SectionCard title="Ratings & reviews" description="What each side said about the other after the job" icon="star">
+      {ratings === null ? (
+        <EmptyState icon="star" title="Ratings can’t be shown yet" description="This job’s ratings aren’t available on this page yet." />
+      ) : ratings.length === 0 ? (
+        completed
+          ? <EmptyState icon="star" title="No ratings yet" description="Neither side has rated this job." />
+          : <EmptyState icon="star" title="Not rated yet" description="The forwarder and the trucking company can rate each other once the job is completed." />
+      ) : (
+        <ul className="jd-ratings">
+          {ratings.map((rating) => (
+            <li key={rating.id} className="jd-rating">
+              <div className="jd-rating-head">
+                <span className="jd-rating-score"><Stars value={rating.score} size={15} />{rating.score !== null && <strong>{rating.score}.0</strong>}</span>
+                <span className="tk-meta">{rating.submittedAt}</span>
+              </div>
+              <div className="jd-rating-who">
+                <RatingParty person={rating.rater} />
+                <span className="jd-rating-arrow" aria-label="rated">→</span>
+                <RatingParty person={rating.ratee} />
+              </div>
+              {rating.comment ? <p className="jd-rating-comment">“{rating.comment}”</p> : <p className="jd-overview-empty">No written review.</p>}
+              {rating.tags.length > 0 && <div className="jd-rating-tags">{rating.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}</div>}
+            </li>
+          ))}
+        </ul>
+      )}
     </SectionCard>
   );
 }

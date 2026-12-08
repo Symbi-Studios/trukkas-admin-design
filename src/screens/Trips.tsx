@@ -22,6 +22,7 @@ import {
   Modal,
   PageHeader,
   Pagination,
+  PhotoThumbs,
   RouteStack,
   SearchField,
   SideDrawer,
@@ -226,6 +227,13 @@ function TripDrawer({
             <DrawerFacts items={[{ label: "Company payout", value: trip.payout ? `${trip.payout.id} · ${trip.payout.status}` : "—", wide: true }]} />
           </DrawerSection>
 
+          {trip.proofOfDelivery.length > 0 && (
+            <DrawerSection title="Proof of delivery">
+              <PhotoThumbs size={72} label="Proof of delivery photos" photos={trip.proofOfDelivery} />
+              <span className="tk-meta">{[trip.proofOfDelivery[0].caption, trip.proofOfDelivery[0].meta].filter(Boolean).join(" · ")}</span>
+            </DrawerSection>
+          )}
+
           {trip.issues.length > 0 && (
             <DrawerSection title={`Reported issues (${trip.issues.length})`}>
               {trip.issues.map((issue) => (
@@ -238,11 +246,15 @@ function TripDrawer({
                   <span className="tk-meta">
                     {issue.reportedBy ?? "—"} · {formatDateTime(issue.createdAt)}{issue.resolvedAt ? ` · Resolved ${formatDateTime(issue.resolvedAt)}` : ""}
                   </span>
-                  {issue.photoUrls.length > 0 && (
-                    <span className="trips-issue-photos">
-                      {issue.photoUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">Photo {index + 1}</a>)}
-                    </span>
-                  )}
+                  <PhotoThumbs
+                    size={72}
+                    label={`Photos for the ${issue.type.toLowerCase()} report`}
+                    photos={issue.photoUrls.map((url) => ({
+                      url,
+                      caption: [issue.type, issue.description].filter((part) => part && part !== "—").join(": "),
+                      meta: [issue.reportedBy, formatDateTime(issue.createdAt)].filter((part) => part && part !== "—").join(" · ") || null,
+                    }))}
+                  />
                 </div>
               ))}
             </DrawerSection>

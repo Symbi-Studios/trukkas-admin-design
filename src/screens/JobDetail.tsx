@@ -17,6 +17,7 @@ import {
   Icon,
   Modal,
   PageHeader,
+  PhotoThumbs,
   Pagination,
   RouteStack,
   SectionCard,
@@ -42,7 +43,7 @@ import type { ActivityEntry, JobBid, JobDetailData, JobTransaction, JobTrip, Tri
 import type { JobDetailTab } from "@/domain/jobDetailTabs";
 import { JobContainerDocuments } from "./JobContainerDocuments";
 import { JobDetailMap } from "./JobDetailMap";
-import { CancellationNote, CargoSection, FeeBreakdown, PeopleSection, ScheduleSection } from "./JobDetailSections";
+import { CancellationNote, CargoSection, FeeBreakdown, PeopleSection, RatingsSection, ScheduleSection } from "./JobDetailSections";
 import "./JobDetail.css";
 import "./JobDetailExtras.css";
 
@@ -457,15 +458,24 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
                       <span className="jd-stop-date"><Icon name="calendar" size={13} />{extras.deliveryDate}</span>
                     </div>
                   </div>
+                  {extras.movementCode === "PORT_TO_DESTINATION" && (
+                    <div className="jd-route-stop">
+                      <span className="jd-stop-marker return"><Icon name="undo-2" size={18} /></span>
+                      <div className="jd-stop-content">
+                        <span className="jd-field-label">Container return</span><h4>{extras.returnAddress}</h4>
+                        <p>Where the driver takes the empty container after delivery.</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <dl className="jd-route-facts">
                   <Fact label="Distance">{(detail.distanceKm ?? extras.estimatedDistanceKm) !== null ? `${detail.distanceKm ?? extras.estimatedDistanceKm} km` : null}</Fact>
                   <Fact label="Estimated duration">{extras.durationLabel}</Fact>
-                  <Fact label="Container return address">{extras.returnAddress}</Fact>
                 </dl>
               </SectionCard>
               <CargoSection extras={extras} description={detail.cargoDetails !== DASH ? detail.cargoDetails : detail.cargo} review={review} loadingDocs={false} />
               <PeopleSection extras={extras} forwarderName={detail.contactPerson} forwarderPhone={detail.contactPhone} truckingCompany={detail.truckingCompany} />
+              <RatingsSection ratings={extras.ratings} completed={detail.statusCode === "COMPLETED"} />
             </div>
             <aside className="jd-price-column jd-tab-stack">
               <SectionCard title="Price" action={<span className="jd-currency">NGN</span>}>
@@ -686,17 +696,20 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
               <EmptyState icon="map-pin" title="No tracking updates yet" description="Updates will appear once the job is assigned and moving." />
             )}
           </SectionCard>
-          {tripState.data && tripState.data.photos.length > 0 && (
-            <SectionCard title="Photos & Proof">
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                {tripState.data.photos.map((photo, index) => (
-                  <div key={index} className="jd-photo-tile">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.url} alt={photo.label} referrerPolicy="no-referrer" style={{ width: "100%", height: 72, objectFit: "cover" }} />
-                    <span className="tk-meta" style={{ fontSize: 10, textAlign: "center" }}>{photo.label}</span>
-                  </div>
-                ))}
-              </div>
+          {tripState.data && (
+            <SectionCard title="Photos & Proof" description="Uploaded by the driver and the trucking company for this trip.">
+              {tripState.data.photoGroups.length ? (
+                <div className="jd-photo-groups">
+                  {tripState.data.photoGroups.map((group) => (
+                    <section key={group.key} className="jd-photo-group">
+                      <h4>{group.title}<span>{group.photos.length}</span></h4>
+                      <PhotoThumbs photos={group.photos} label={`${group.title} photos`} />
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState icon="camera" title="No photos for this trip yet" description="Proof of delivery and photos attached to issue reports appear here." />
+              )}
             </SectionCard>
           )}
         </section>

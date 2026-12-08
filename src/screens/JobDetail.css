@@ -419,17 +419,10 @@
   gap: 10px;
 }
 
-.jd-photo-tile {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  gap: 6px;
-  padding: 8px;
-  border-radius: var(--tk-r-md);
-  background: var(--tk-surface-sunk);
-  border: 1px solid var(--tk-line);
-  text-align: center;
-}
+.jd-photo-groups { display: grid; gap: 20px; }
+.jd-photo-group { display: grid; gap: 10px; }
+.jd-photo-group h4 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 13px/18px var(--tk-font-sans); color: var(--tk-ink-700); }
+.jd-photo-group h4 span { padding: 0 7px; border-radius: 999px; background: var(--tk-neutral-soft); font: 500 11px/18px var(--tk-font-sans); color: var(--tk-ink-500); }
 
 .jd-insight-row {
   display: flex;
@@ -511,6 +504,7 @@
 .jd-route-stop { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: start; }
 .jd-stop-marker { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--tk-blue); background: var(--tk-blue-soft); }
 .jd-stop-marker.destination { color: var(--tk-success); background: var(--tk-success-soft); }
+.jd-stop-marker.return { color: var(--tk-orange); background: var(--tk-orange-soft); }
 .jd-stop-content { display: grid; gap: 3px; min-width: 0; }
 .jd-stop-content h4 { margin: 0; color: var(--tk-ink-900); font: 600 14px/21px var(--tk-font-sans); }
 .jd-stop-content p { margin: 0; color: var(--tk-ink-400); font: 400 12px/18px var(--tk-font-sans); }
