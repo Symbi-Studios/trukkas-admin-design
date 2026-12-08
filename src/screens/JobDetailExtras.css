@@ -25,3 +25,16 @@
 .jd-item-main { flex: 1; min-width: 0; }
 /* The map fills its frame, so the frame must be positioned and sized or the map takes over the page */
 .jd-map-frame { position: relative; height: 380px; overflow: hidden; border-radius: 12px; isolation: isolate; }
+/* Ratings & reviews */
+.jd-ratings { --rv-star: #f5a524; display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.jd-rating { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--tk-line); border-radius: 12px; }
+.jd-rating-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.jd-rating-score { display: inline-flex; align-items: center; gap: 8px; }
+.jd-rating-score strong { font: 600 13px/18px var(--tk-font-sans); color: var(--tk-ink-900); }
+.jd-rating-who { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.jd-rating-party { display: grid; gap: 1px; min-width: 0; }
+.jd-rating-party strong { font: 600 13px/18px var(--tk-font-sans); color: var(--tk-ink-900); }
+.jd-rating-party small { font: 400 12px/16px var(--tk-font-sans); color: var(--tk-ink-400); }
+.jd-rating-arrow { color: var(--tk-ink-300, var(--tk-ink-400)); }
+.jd-rating-comment { margin: 0; font: 400 13px/20px var(--tk-font-sans); color: var(--tk-ink-700); overflow-wrap: anywhere; }
+.jd-rating-tags { display: flex; flex-wrap: wrap; gap: 6px; }

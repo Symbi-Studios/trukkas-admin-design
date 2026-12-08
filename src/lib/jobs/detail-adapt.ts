@@ -17,6 +17,8 @@ import type {
   JobTrip,
   TrackingUpdate,
   TripDetail,
+  BackendRatingPerson,
+  JobRating,
   BackendDetailContainer,
   BackendDetailRack,
   BackendItemAssignment,
@@ -145,6 +147,33 @@ function adaptCargoPhotos(dto: BackendJobDetailDto): string[] {
   return [...new Set(urls)].filter((url) => !owned.has(url));
 }
 
+const RATING_ROLES: Record<string, string> = { FORWARDER: 'Forwarder', TRUCKER: 'Trucking company', DRIVER: 'Driver' };
+
+function ratingPerson(person: BackendRatingPerson | null | undefined): JobRating['rater'] {
+  const name = text([text(person?.firstName), text(person?.lastName)].filter(Boolean).join(' ')) ?? text(person?.businessName) ?? text(person?.name);
+  const role = text(person?.role);
+  return { name: name ?? DASH, role: role ? RATING_ROLES[role] ?? titleCase(role) : null };
+}
+
+/** null when the backend does not send ratings at all, [] when the job has none */
+function adaptRatings(list: BackendJobDetailDto['ratings']): JobRating[] | null {
+  if (!Array.isArray(list)) return null;
+  return list.flatMap((rating, index) => {
+    if (!rating) return [];
+    const score = Number.isInteger(rating.score) && (rating.score as number) >= 1 && (rating.score as number) <= 5 ? (rating.score as number) : null;
+    const tags = [rating.selectedTags, rating.tags].find(Array.isArray) ?? [];
+    return [{
+      id: text(rating.id) ?? String(index),
+      score,
+      comment: text(rating.comment),
+      tags: [...new Set(tags.map(text).filter((tag): tag is string => tag !== null))],
+      rater: ratingPerson(rating.rater),
+      ratee: ratingPerson(rating.ratee),
+      submittedAt: formatDateTime(rating.createdAt),
+    }];
+  });
+}
+
 export function adaptJobDetailExtras(dto: BackendJobDetailDto): JobDetailExtras {
   const movement = dto.movementType ?? null;
   const cargoType = dto.cargoType ?? null;
@@ -198,6 +227,7 @@ export function adaptJobDetailExtras(dto: BackendJobDetailDto): JobDetailExtras 
     forwarderBusiness: shown(forwarder.businessName),
     truckerEmail: shown(trucker.email),
     truckerPhone: shown(trucker.phone),
+    ratings: adaptRatings(dto.ratings),
     truckerAvatarUrl: safeHttpsUrl(trucker.avatarUrl),
     truckerType: titleCase(trucker.truckerType),
     truckerIsOwnerDriver: trucker.isOwnerDriver === true,

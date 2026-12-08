@@ -164,8 +164,21 @@ export interface BackendJobDetailDto extends BackendDetailSummary {
   cancellationReason?: string | null;
   cancellation?: { at?: string | null; reason?: string | null } | null;
   activityLog?: BackendDetailLogEntry[] | null;
+  /** PROPOSED, not in the API yet: the ratings left on this job, in the row shape of GET /admin/feedback */
+  ratings?: BackendJobRating[] | null;
 }
 
+export interface BackendRatingPerson { id?: string | null; firstName?: string | null; lastName?: string | null; businessName?: string | null; name?: string | null; role?: string | null }
+export interface BackendJobRating {
+  id?: string | null;
+  score?: number | null;
+  comment?: string | null;
+  selectedTags?: string[] | null;
+  tags?: string[] | null;
+  createdAt?: string | null;
+  rater?: BackendRatingPerson | null;
+  ratee?: BackendRatingPerson | null;
+}
 
 /** Who carries one container or rack */
 export interface DetailAssignment { driverName: string; plate: string }
@@ -173,6 +186,16 @@ export interface DetailContainer { id: string; number: string; size: string; typ
 export interface DetailRack { id: string; number: string; truckType: string; weight: string; assignment: DetailAssignment | null; photoUrl: string | null }
 export interface DetailDriver { id: string; name: string; avatarUrl: string | null; phone: string; email: string; trustScore: number | null; licenseNumber: string; licenseExpiry: string }
 export interface DetailVehicle { id: string; plate: string; make: string; model: string; year: string; color: string }
+/** One rating left on the job: who rated whom, the stars and what they wrote */
+export interface JobRating {
+  id: string;
+  score: number | null;
+  comment: string | null;
+  tags: string[];
+  rater: { name: string; role: string | null };
+  ratee: { name: string; role: string | null };
+  submittedAt: string;
+}
 export interface DetailCancellation { reason: string | null; by: string | null; at: string }
 
 /** Everything the extra sections need, in display form. Text is "—" when missing, numbers are null. */
@@ -200,6 +223,8 @@ export interface JobDetailExtras {
   forwarderBusiness: string;
   truckerEmail: string;
   truckerPhone: string;
+  /** null while GET /admin/jobs/{id} does not send ratings */
+  ratings: JobRating[] | null;
   truckerAvatarUrl: string | null;
   truckerType: string;
   /** the trucker drives their own truck, so there is no separate driver */

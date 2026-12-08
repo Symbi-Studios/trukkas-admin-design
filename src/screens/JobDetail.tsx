@@ -43,7 +43,7 @@ import type { ActivityEntry, JobBid, JobDetailData, JobTransaction, JobTrip, Tri
 import type { JobDetailTab } from "@/domain/jobDetailTabs";
 import { JobContainerDocuments } from "./JobContainerDocuments";
 import { JobDetailMap } from "./JobDetailMap";
-import { CancellationNote, CargoSection, FeeBreakdown, PeopleSection, ScheduleSection } from "./JobDetailSections";
+import { CancellationNote, CargoSection, FeeBreakdown, PeopleSection, RatingsSection, ScheduleSection } from "./JobDetailSections";
 import "./JobDetail.css";
 import "./JobDetailExtras.css";
 
@@ -475,6 +475,7 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
               </SectionCard>
               <CargoSection extras={extras} description={detail.cargoDetails !== DASH ? detail.cargoDetails : detail.cargo} review={review} loadingDocs={false} />
               <PeopleSection extras={extras} forwarderName={detail.contactPerson} forwarderPhone={detail.contactPhone} truckingCompany={detail.truckingCompany} />
+              <RatingsSection ratings={extras.ratings} completed={detail.statusCode === "COMPLETED"} />
             </div>
             <aside className="jd-price-column jd-tab-stack">
               <SectionCard title="Price" action={<span className="jd-currency">NGN</span>}>
