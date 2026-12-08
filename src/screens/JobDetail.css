@@ -419,17 +419,10 @@
   gap: 10px;
 }
 
-.jd-photo-tile {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  gap: 6px;
-  padding: 8px;
-  border-radius: var(--tk-r-md);
-  background: var(--tk-surface-sunk);
-  border: 1px solid var(--tk-line);
-  text-align: center;
-}
+.jd-photo-groups { display: grid; gap: 20px; }
+.jd-photo-group { display: grid; gap: 10px; }
+.jd-photo-group h4 { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 13px/18px var(--tk-font-sans); color: var(--tk-ink-700); }
+.jd-photo-group h4 span { padding: 0 7px; border-radius: 999px; background: var(--tk-neutral-soft); font: 500 11px/18px var(--tk-font-sans); color: var(--tk-ink-500); }
 
 .jd-insight-row {
   display: flex;

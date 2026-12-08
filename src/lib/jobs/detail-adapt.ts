@@ -1,6 +1,7 @@
 import { cargoKindLabel } from '@/domain/cargo';
 import { movementLabel } from '@/domain/movement';
 import { ACTIVE_TRIP_STATUSES, ARRIVAL_TRIP_STATUSES, STATUS_LABELS, TERMINAL_JOB_STATUSES } from '@/domain/jobStatus';
+import { tripPhotoGroups } from '@/lib/trips/photos';
 import type { ReviewJob } from '@/types/docReview';
 import type {
   ActivityEntry,
@@ -16,7 +17,6 @@ import type {
   JobTrip,
   TrackingUpdate,
   TripDetail,
-  TripPhoto,
   BackendDetailContainer,
   BackendDetailRack,
   BackendItemAssignment,
@@ -307,18 +307,13 @@ export function adaptTrip(trip: BackendTripFull): JobTrip {
   };
 }
 
-/** One trip with its recorded steps (newest first) and the photos drivers attached to issues */
+/** One trip with its recorded steps (newest first) and the photos uploaded for it */
 export function adaptTripDetail(dto: BackendTripFull, route: MapPoint[] | null): TripDetail {
   const updates: TrackingUpdate[] = (dto.milestones ?? [])
     .filter((m) => m && formatDateTime(m.at) !== DASH)
     .map((m) => ({ time: formatDateTime(m.at), status: shown(m.label) }))
     .reverse();
-  const photos: TripPhoto[] = (dto.issues ?? []).flatMap((issue) =>
-    (issue?.photoUrls ?? []).flatMap((url) => {
-      const safe = safeHttpsUrl(url);
-      return safe ? [{ url: safe, label: shown(issue.description) }] : [];
-    }));
-  return { trip: adaptTrip(dto), updates, photos, route };
+  return { trip: adaptTrip(dto), updates, photoGroups: tripPhotoGroups(dto), route };
 }
 
 export function adaptTransaction(payment: BackendPayment): JobTransaction {

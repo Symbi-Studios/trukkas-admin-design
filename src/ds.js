@@ -83,3 +83,5 @@ export { NotificationItem } from './ds/components/patterns/NotificationItem.jsx'
 export { PermissionRow } from './ds/components/patterns/PermissionRow.jsx';
 export { QuickActionsCard } from './ds/components/patterns/QuickActionsCard.jsx';
 export { DocumentPreview, documentTitle } from './ds/components/patterns/DocumentPreview.jsx';
+export { PhotoViewer } from './ds/components/patterns/PhotoViewer.jsx';
+export { PhotoThumbs } from './ds/components/patterns/PhotoThumbs.jsx';

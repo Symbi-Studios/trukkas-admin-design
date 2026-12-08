@@ -17,6 +17,7 @@ import {
   Icon,
   Modal,
   PageHeader,
+  PhotoThumbs,
   Pagination,
   RouteStack,
   SectionCard,
@@ -686,17 +687,20 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
               <EmptyState icon="map-pin" title="No tracking updates yet" description="Updates will appear once the job is assigned and moving." />
             )}
           </SectionCard>
-          {tripState.data && tripState.data.photos.length > 0 && (
-            <SectionCard title="Photos & Proof">
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-                {tripState.data.photos.map((photo, index) => (
-                  <div key={index} className="jd-photo-tile">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.url} alt={photo.label} referrerPolicy="no-referrer" style={{ width: "100%", height: 72, objectFit: "cover" }} />
-                    <span className="tk-meta" style={{ fontSize: 10, textAlign: "center" }}>{photo.label}</span>
-                  </div>
-                ))}
-              </div>
+          {tripState.data && (
+            <SectionCard title="Photos & Proof" description="Uploaded by the driver and the trucking company for this trip.">
+              {tripState.data.photoGroups.length ? (
+                <div className="jd-photo-groups">
+                  {tripState.data.photoGroups.map((group) => (
+                    <section key={group.key} className="jd-photo-group">
+                      <h4>{group.title}<span>{group.photos.length}</span></h4>
+                      <PhotoThumbs photos={group.photos} label={`${group.title} photos`} />
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState icon="camera" title="No photos for this trip yet" description="Proof of delivery and photos attached to issue reports appear here." />
+              )}
             </SectionCard>
           )}
         </section>

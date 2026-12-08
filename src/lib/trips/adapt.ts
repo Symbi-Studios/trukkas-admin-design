@@ -2,6 +2,7 @@ import { ARRIVAL_TRIP_STATUSES } from '@/domain/jobStatus';
 import { movementLabel } from '@/domain/movement';
 import { safeHttpsUrl } from '@/lib/jobs/detail-adapt';
 import { adaptCard } from '@/lib/jobs/adapt';
+import { tripPhotoGroups } from './photos';
 import type { TripStatCardKey, BackendTrip, BackendTripsList, BackendTripStats, TripIssue, TripRow, TripsPage, TripStats } from '@/types/trips';
 
 // Pure functions: backend shape in, screen shape out. No fetching here, so they are easy to test.
@@ -103,6 +104,7 @@ export function adaptTrip(dto: BackendTrip): TripRow {
     live: dto.telemetryLive === true && position !== null && !terminal,
     payout: adaptPayout(dto),
     issues: (dto.issues ?? []).map(adaptIssue),
+    proofOfDelivery: tripPhotoGroups({ pod: dto.pod }).find((group) => group.key === 'pod')?.photos ?? [],
   };
 }
 

@@ -1,6 +1,8 @@
 // What the job detail screen shows beyond its core fields.
 // The Backend* types are the parts of GET /admin/jobs/{id} (and the job's row in the list) that this screen reads.
 // Every field is optional on purpose: the backend adds them over time and the screen shows "—" until it does.
+
+import type { BackendTripIssue, BackendTripPod, TripPhotoGroup } from './tripPhotos';
 import type { BackendJobRow, BackendPricing } from './jobs';
 import type { ReviewJob } from './docReview';
 
@@ -164,6 +166,7 @@ export interface BackendJobDetailDto extends BackendDetailSummary {
   activityLog?: BackendDetailLogEntry[] | null;
 }
 
+
 /** Who carries one container or rack */
 export interface DetailAssignment { driverName: string; plate: string }
 export interface DetailContainer { id: string; number: string; size: string; type: string; weight: string; assignment: DetailAssignment | null }
@@ -261,7 +264,9 @@ export interface BackendTripFull {
   speedKmH?: number | null;
   delayReason?: string | null;
   milestones?: { at?: string | null; label?: string | null; completed?: boolean | null }[] | null;
-  issues?: { description?: string | null; photoUrls?: string[] | null }[] | null;
+  issues?: BackendTripIssue[] | null;
+  /** proof of delivery; not yet sent by GET /admin/trips/{id} */
+  pod?: BackendTripPod | null;
 }
 
 export interface BackendPayment {
@@ -342,9 +347,8 @@ export interface BackendTracking {
 }
 
 export interface TrackingUpdate { time: string; status: string }
-export interface TripPhoto { url: string; label: string }
 /** `route` is the recorded GPS trail of the job, null when there is none */
-export interface TripDetail { trip: JobTrip; updates: TrackingUpdate[]; photos: TripPhoto[]; route: MapPoint[] | null }
+export interface TripDetail { trip: JobTrip; updates: TrackingUpdate[]; photoGroups: TripPhotoGroup[]; route: MapPoint[] | null }
 
 export interface JobTransaction {
   id: string;

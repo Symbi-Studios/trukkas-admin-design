@@ -1,5 +1,6 @@
 import type { BackendPagination, JobStatCard } from './jobs';
 import type { TripTab } from '@/domain/tripStatus';
+import type { BackendTripIssue, BackendTripPod, TripPhotoItem } from './tripPhotos';
 
 // What the backend sends for GET /admin/trips, /admin/trips/{id} and /admin/trips/stats,
 // and what the Trips screen receives after the adapter (lib/trips/adapt.ts).
@@ -27,16 +28,9 @@ export interface BackendTrip {
   distance?: { remainingKm?: number | null } | null;
   telemetryLive?: boolean | null;
   currentLocation?: { source?: string | null; description?: string | null; latitude?: number | null; longitude?: number | null; updatedAt?: string | null } | null;
-  issues?: {
-    id?: string | null;
-    type?: string | null;
-    status?: string | null;
-    description?: string | null;
-    photoUrls?: string[] | null;
-    reportedBy?: { name?: string | null; role?: string | null } | null;
-    createdAt?: string | null;
-    resolvedAt?: string | null;
-  }[] | null;
+  issues?: BackendTripIssue[] | null;
+  /** proof of delivery; not yet sent by GET /admin/trips or /admin/trips/{id} */
+  pod?: BackendTripPod | null;
   companyPayout?: { id?: string | null; kind?: string | null; status?: string | null; payeeId?: string | null; tripIds?: string[] | null } | null;
 }
 
@@ -64,6 +58,8 @@ export interface TripIssue {
 }
 
 export interface TripRow {
+  /** the proof of delivery photo, when the backend sends one */
+  proofOfDelivery: TripPhotoItem[];
   id: string;
   jobId: string | null;
   jobNumber: string;
