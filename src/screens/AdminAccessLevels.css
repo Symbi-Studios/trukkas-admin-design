@@ -1,0 +1,19 @@
+/* Roles & Permissions › Admin Access Levels */
+.aal-pad { padding: 0 var(--tk-card-pad) var(--tk-card-pad); }
+.aal-scroll { overflow-x: auto; }
+.aal-table { width: 100%; border-collapse: collapse; min-width: 760px; }
+.aal-table th { padding: 10px 16px; text-align: left; font: 600 11px/16px var(--tk-font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--tk-ink-500); background: var(--tk-surface-sunk); border-bottom: 1px solid var(--tk-line); white-space: nowrap; }
+.aal-table th:first-child, .aal-table td:first-child { width: 34%; }
+.aal-table td { padding: 10px 16px; border-bottom: 1px solid var(--tk-line); vertical-align: middle; }
+.aal-table th.is-you, .aal-table td.is-you { background: var(--tk-blue-soft); }
+.aal-table th.is-you { color: var(--tk-blue-ink); }
+.aal-you { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--tk-blue); color: #fff; font: 600 10px/16px var(--tk-font-sans); letter-spacing: 0; text-transform: none; }
+.aal-module { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.aal-module:disabled { cursor: default; }
+.aal-module strong { font: 600 13px/18px var(--tk-font-sans); color: var(--tk-ink-900); }
+.aal-module-icon { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; border-radius: var(--tk-r-sm); background: var(--tk-blue-soft); color: var(--tk-blue); }
+.aal-cell { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.aal-detail td { vertical-align: top; padding-top: 4px; padding-bottom: 14px; }
+.aal-blocked { display: grid; gap: 4px; }
+.aal-route { font: 400 12px/17px var(--tk-font-sans); color: var(--tk-ink-700); overflow-wrap: anywhere; }
+.aal-cant { font: 600 11px/16px var(--tk-font-sans); color: var(--tk-ink-500); text-transform: uppercase; letter-spacing: 0.04em; }
