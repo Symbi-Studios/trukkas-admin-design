@@ -5,7 +5,8 @@ import { Icon } from "../../assets/icons/Icon.jsx";
 /**
  * One sidebar row. Active is a soft grey fill with full-strength ink; idle rows are muted and
  * wash grey on hover. Pass `href` to render a real link (cmd-click, open in new tab);
- * without it the row is a button that calls `onClick`.
+ * without it the row is a button that calls `onClick`. A `badge` (usually a CountBadge) sits at the end of the row;
+ * when the sidebar is collapsed it becomes a dot on the icon.
  */
 export function SidebarNavItem({
   icon,
@@ -25,6 +26,7 @@ export function SidebarNavItem({
       {icon && <Icon name={icon} size={16} aria-hidden="true" />}
       {!collapsed && <span className="tk-nav-label">{label}</span>}
       {!collapsed && badge}
+      {collapsed && badge && <span className="tk-nav-dot" aria-hidden="true" />}
       {!collapsed && expandable && (
         <Icon name={expanded ? "chevron-down" : "chevron-right"} size={14} aria-hidden="true" />
       )}
