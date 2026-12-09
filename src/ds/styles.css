@@ -714,6 +714,9 @@ h1, h2, h3, .tk-title { letter-spacing: var(--tk-heading-track); }
 .tk-nav-item[data-active] > [role="img"] { color: var(--tk-ink-900); }
 .tk-nav-item:focus-visible { outline: 2px solid var(--tk-blue); outline-offset: -2px; }
 .tk-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-nav-count { display: inline-flex; flex: 0 0 auto; }
+.tk-nav-item { position: relative; }
+.tk-nav-dot { position: absolute; top: 6px; left: calc(50% + 5px); width: 7px; height: 7px; border-radius: 50%; background: var(--tk-blue); box-shadow: 0 0 0 2px var(--tk-surface); }
 .tk-sidebar[data-collapsed] .tk-nav-item { justify-content: center; padding-left: 0 !important; }
 
 /* ---- Empty state ------------------------------------------------------- */

@@ -10,11 +10,13 @@ import {
   SidebarSectionLabel,
   TopBar,
   Button,
+  CountBadge,
   EmptyState,
 } from "./ds.js";
 import { NAV, SEARCH_PLACEHOLDER } from "./nav";
 import { logoutAction } from "./lib/auth/actions";
 import { useGetAdminNotificationsQuery } from "./store/features/notifications/notificationsApi.js";
+import { SIDEBAR_COUNT_SOURCES, SIDEBAR_COUNTS_POLL_MS, countLabel, useGetSidebarCountsQuery } from "./store/features/nav/sidebarCountsApi.js";
 import { clearSession } from "./store/features/auth/authSlice.js";
 import { baseApi } from "./store/api/baseApi.js";
 import { AppLoadingScreen } from "./components/AppLoadingScreen.jsx";
@@ -52,6 +54,9 @@ function AdminShellContent({ children }) {
   const pathname = usePathname();
   // Which modules this admin's level can reach. Until it loads (or if it fails) every page shows and the backend decides.
   const { currentData: access } = useGetAdminAccessQuery(undefined, { skip: !mounted || !admin || loggingOut });
+  // Counts for the sidebar badges, only for the items this admin can open
+  const countIds = admin ? NAV.flatMap((group) => group.items.map((item) => item.id)).filter((id) => SIDEBAR_COUNT_SOURCES[id] && areaAccess(access, admin.role, id) !== "none") : [];
+  const { currentData: sidebarCounts } = useGetSidebarCountsQuery(countIds, { skip: !mounted || !admin || loggingOut || !countIds.length, pollingInterval: SIDEBAR_COUNTS_POLL_MS, skipPollingIfUnfocused: true });
   // FAQs live inside the help center, so /faq highlights its nav item.
   const segment = pathname.split("/")[1] || "dashboard";
   const activeId = segment === "faq" ? "knowledge-base" : segment;
@@ -126,6 +131,13 @@ function AdminShellContent({ children }) {
   const blocked = areaAccess(access, admin.role, activeId) === "none";
   const nav = NAV.map((group) => ({ ...group, items: group.items.filter((item) => areaAccess(access, admin.role, item.id) !== "none") }))
     .filter((group) => group.items.length);
+  const counts = { ...sidebarCounts, notifications: notificationData?.unreadCount };
+  const countBadge = (id) => {
+    const count = counts[id];
+    if (typeof count !== "number" || count <= 0) return undefined;
+    const label = id === "notifications" ? "unread" : SIDEBAR_COUNT_SOURCES[id]?.label ?? "waiting";
+    return <span className="tk-nav-count" title={`${count} ${label}`}><CountBadge count={countLabel(count)} tone="soft" /><span className="tk-sr-only">{label}</span></span>;
+  };
 
   const sidebar = (
     <Sidebar
@@ -144,6 +156,7 @@ function AdminShellContent({ children }) {
               icon={item.icon}
               label={item.label}
               active={item.id === activeId}
+              badge={countBadge(item.id)}
               href={"/" + item.id}
             />
           ))}
