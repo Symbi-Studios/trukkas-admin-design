@@ -43,6 +43,9 @@ import type { ActivityEntry, JobBid, JobDetailData, JobTransaction, JobTrip, Tri
 import type { JobDetailTab } from "@/domain/jobDetailTabs";
 import { JobContainerDocuments } from "./JobContainerDocuments";
 import { JobDetailMap } from "./JobDetailMap";
+import { AssignmentClockBanner, AwardsTab, LoadsTab, OrderCoverage, RefundsTab } from "./JobOrderView";
+import type { JobFlow } from "@/types/jobFlow";
+import type { LoadGroupKey } from "@/domain/jobFlow";
 import { CancellationNote, CargoSection, FeeBreakdown, PeopleSection, RatingsSection, ScheduleSection } from "./JobDetailSections";
 import "./JobDetail.css";
 import "./JobDetailExtras.css";
@@ -158,11 +161,17 @@ interface JobDetailProps {
   role: string | null;
   initialTab: JobDetailTab;
   initialTripId: string | null;
+  /** the multi-truck order (awards, loads, refunds); null when there is none to show */
+  flow: JobFlow | null;
 }
 
-export function JobDetail({ detail, error, role, initialTab, initialTripId }: JobDetailProps) {
+const FLOW_TABS: JobDetailTab[] = ["awards", "loads", "refunds"];
+
+export function JobDetail({ detail, error, role, initialTab, initialTripId, flow }: JobDetailProps) {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<JobDetailTab>(initialTab);
+  const [tab, setTab] = useState<JobDetailTab>(!flow && FLOW_TABS.includes(initialTab) ? "overview" : initialTab);
+  const [loadGroupFilter, setLoadGroupFilter] = useState<LoadGroupKey | "all">("all");
+  const [loadCompany, setLoadCompany] = useState("");
   const [toast, setToast] = useState<Toast | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -399,7 +408,12 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
         </dl>
       </section>
 
-      <JobProgress detail={detail} />
+      {flow ? (
+        <>
+          <OrderCoverage flow={flow} onPick={(group) => { setLoadGroupFilter(group); setLoadCompany(""); setTab("loads"); }} />
+          <AssignmentClockBanner flow={flow} onView={() => setTab("awards")} />
+        </>
+      ) : <JobProgress detail={detail} />}
 
       <div className="jd-detail-nav">
         <Tabs
@@ -407,10 +421,12 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
           onChange={(value: string) => setTab(value as JobDetailTab)}
           items={[
             { value: "overview", label: "Overview" },
+            ...(flow ? [{ value: "awards", label: "Awards", count: flow.awards.length }, { value: "loads", label: "Loads", count: flow.loads.length }] : []),
             { value: "bids", label: "Bids & Responses", count: bids?.length },
             { value: "trips", label: "Associated Trips", count: detail.trips?.length },
             { value: "tracking", label: "Tracking & Updates" },
             { value: "documents", label: "Documents", count: review?.counts.total },
+            ...(flow ? [{ value: "refunds", label: "Refunds", count: flow.refunds.length }] : []),
             { value: "financials", label: "Financials" },
             { value: "activity", label: "Activity Log", count: activityCount },
           ]}
@@ -780,6 +796,22 @@ export function JobDetail({ detail, error, role, initialTab, initialTripId }: Jo
           </div>
         </section>
       )}
+
+      {flow && tab === "awards" && <AwardsTab flow={flow} onOpenCompany={(companyId) => { setLoadCompany(companyId); setLoadGroupFilter("all"); setTab("loads"); }} />}
+      {flow && tab === "loads" && (
+        <LoadsTab
+          flow={flow}
+          jobNumber={detail.jobNumber}
+          group={loadGroupFilter}
+          companyId={loadCompany}
+          onGroup={setLoadGroupFilter}
+          onCompany={setLoadCompany}
+          onOpenTrip={(tripId) => { setSelectedTripId(tripId); setTab("tracking"); }}
+          notify={notify}
+          canCancel={canOps}
+        />
+      )}
+      {flow && tab === "refunds" && <RefundsTab flow={flow} />}
 
       {tab === "activity" && (
         <section className="jd-tab-stack">
