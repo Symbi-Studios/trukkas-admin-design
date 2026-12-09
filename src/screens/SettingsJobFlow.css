@@ -1,0 +1,21 @@
+/* System Settings › Job Flow */
+.jf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; align-items: start; }
+.jf-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.jf-unit { font: 500 12.5px/1 var(--tk-font-sans); color: var(--tk-ink-400); white-space: nowrap; }
+.jf-save { display: flex; gap: 8px; align-items: center; }
+
+.jf-split { display: grid; gap: 8px; margin-top: 18px; }
+.jf-split-bar { display: flex; gap: 3px; height: 12px; border-radius: 999px; overflow: hidden; background: var(--tk-surface-sunk); }
+.jf-split-bar > span { flex-basis: 0; min-width: 0; height: 100%; transition: flex-grow 0.2s ease; }
+.jf-split-gap { background: repeating-linear-gradient(135deg, var(--tk-line-strong) 0 4px, var(--tk-surface-sunk) 4px 8px); }
+.jf-split-example, .jf-split-error { display: flex; align-items: center; gap: 6px; margin: 0; font: 400 12.5px/18px var(--tk-font-sans); color: var(--tk-ink-400); font-variant-numeric: tabular-nums; }
+.jf-split-error { color: var(--tk-danger); font-weight: 500; }
+
+.jf-fees { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.jf-fees ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.jf-fees li { display: flex; align-items: center; gap: 10px; font: 400 13px/18px var(--tk-font-sans); color: var(--tk-ink-700); }
+.jf-fees li > span { color: var(--tk-ink-400); }
+
+@media (prefers-reduced-motion: reduce) { .jf-split-bar > span { transition: none; } }
+@media (max-width: 720px) { .jf-grid, .jf-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+.jf-unsaved { display: inline-flex; align-items: center; gap: 6px; color: var(--tk-info, var(--tk-blue)); font-weight: 500; }

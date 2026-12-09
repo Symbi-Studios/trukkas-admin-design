@@ -75,7 +75,7 @@ export function SettingsFinance() {
           </div>
         </SettingsCard>) }
 
-        <SettingsCard title="Platform Fees & Rates" description="Platform fee, commission, VAT, mobilization, demurrage and cancellation rates are managed in Finance.">
+        <SettingsCard title="Platform Fees & Rates" description="Platform fee, commission, VAT, demurrage and cancellation rates are managed in Finance.">
           <p className="tk-meta" style={{ margin: '0 0 14px' }}>These values decide what every job is charged, so they are edited in one place alongside pricing and fee rules.</p>
           <Button variant="outline" icon="sliders-horizontal" onClick={() => navigate('/rates')}>Open Platform Rates</Button>
         </SettingsCard>
