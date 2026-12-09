@@ -7,6 +7,7 @@ import { SETTINGS_TABS, SettingsNav, resolveSettingsTab, settingsTabPath } from 
 import { SettingsGeneral } from './SettingsGeneral.jsx';
 import { SettingsFieldsRegistration } from './SettingsFieldsRegistration.jsx';
 import { SettingsOperations } from './SettingsOperations.jsx';
+import { SettingsJobFlow } from './SettingsJobFlow.jsx';
 import { SettingsFleet } from './SettingsFleet.jsx';
 import { SettingsPorts } from './SettingsPorts.jsx';
 import { SettingsFinance } from './SettingsFinance.jsx';
@@ -20,6 +21,7 @@ import { SettingsDataProtection } from './SettingsDataProtection.jsx';
 const TAB_SECTIONS = {
   general: [SettingsGeneral],
   operations: [SettingsOperations, SettingsFleet],
+  'job-flow': [SettingsJobFlow],
   ports: [SettingsPorts],
   finance: [SettingsFinance],
   notifications: [SettingsNotifications],

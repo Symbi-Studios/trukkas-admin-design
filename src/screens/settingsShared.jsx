@@ -4,10 +4,13 @@ import { useState } from "react";
 ;
 import { Card, Badge, Icon, Skeleton, Button } from "../ds.js";
 import "./Settings.css";
+import { JOB_FLOW_SETTINGS_ENABLED } from "../store/features/settings/jobFlowSettings.js";
 
 export const SETTINGS_TABS = [
   { key: "general", label: "General" },
   { key: "operations", label: "Operations" },
+  // the job-flow rules have no backend endpoint yet, so the tab only shows in development builds
+  ...(JOB_FLOW_SETTINGS_ENABLED ? [{ key: "job-flow", label: "Job Flow" }] : []),
   { key: "ports", label: "Ports & Terminals" },
   { key: "finance", label: "Finance" },
   { key: "notifications", label: "Notifications" },
